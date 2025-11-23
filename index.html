@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard monitoring untuk semua sistem remot kontrol dadu">
+    <title>Monitor Kendali Semua Remot</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+            color: #e0f7fa;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        .bg-circle {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: pulse 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .bg-circle-1 {
+            width: 400px;
+            height: 400px;
+            background: #16a9c7;
+            top: 25%;
+            left: 25%;
+        }
+
+        .bg-circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #00e5cc;
+            bottom: 25%;
+            right: 25%;
+            animation-delay: 1s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(1.1); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .icon-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .monitor-icon {
+            width: 64px;
+            height: 64px;
+            color: #16a9c7;
+            position: relative;
+            z-index: 2;
+        }
+
+        .icon-glow {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            background: #16a9c7;
+            border-radius: 50%;
+            filter: blur(30px);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #16a9c7 0%, #00e5cc 50%, #16a9c7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: slideInUp 0.7s ease-out;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: #80deea;
+            margin-bottom: 1rem;
+            animation: slideInUp 0.7s ease-out 0.1s both;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #80deea;
+            font-size: 0.875rem;
+            animation: slideInUp 0.7s ease-out 0.2s both;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00e5cc;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .monitor-card {
+            background: linear-gradient(135deg, #1e2936 0%, #242d3c 100%);
+            border: 2px solid #2d3b4f;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            min-height: 180px;
+        }
+
+        .monitor-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(22, 169, 199, 0.05) 0%, rgba(0, 229, 204, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .monitor-card:hover::before {
+            opacity: 1;
+        }
+
+        .monitor-card:hover {
+            border-color: #16a9c7;
+            transform: translateY(-8px);
+            box-shadow: 0 0 30px rgba(22, 169, 199, 0.3);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1.5rem;
+            color: #16a9c7;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .monitor-card:hover .card-icon {
+            color: #00e5cc;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #e0f7fa;
+            transition: color 0.3s ease;
+        }
+
+        .monitor-card:hover .card-title {
+            color: #16a9c7;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #80deea;
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+
+        .monitor-card:hover .card-link {
+            color: #00e5cc;
+        }
+
+        .external-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .card-border {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #16a9c7 0%, #00e5cc 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .monitor-card:hover .card-border {
+            transform: scaleX(1);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: #80deea;
+            font-size: 0.875rem;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .monitor-icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .monitor-card {
+                padding: 1.5rem;
+                min-height: 160px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .bg-circle {
+                width: 300px;
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background animated circles -->
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="icon-container">
+                <div class="icon-glow"></div>
+                <svg class="monitor-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="8" y1="21" x2="16" y2="21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="17" x2="12" y2="21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            
+            <h1>Monitor Kendali Semua Remot</h1>
+            
+            <p class="subtitle">Akses semua sistem monitoring dalam satu dashboard</p>
+            
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Sistem Aktif</span>
+            </div>
+        </div>
+
+        <!-- Monitor Cards Grid -->
+        <div class="cards-grid">
+            <a href="https://firmanuye12.github.io/monitor/" target="_blank" rel="noopener noreferrer" class="monitor-card">
+                <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3 class="card-title">Dadu Merah</h3>
+                <div class="card-link">
+                    <span>Buka Monitor</span>
+                    <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="15 3 21 3 21 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="10" y1="14" x2="21" y2="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="card-border"></div>
+            </a>
+
+            <a href="https://firmanuye12.github.io/monitor-remot-kecrek-v2/" target="_blank" rel="noopener noreferrer" class="monitor-card">
+                <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3 class="card-title">Dadu Kecrek Uden</h3>
+                <div class="card-link">
+                    <span>Buka Monitor</span>
+                    <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="15 3 21 3 21 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="10" y1="14" x2="21" y2="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="card-border"></div>
+            </a>
+
+            <a href="https://oleng989.github.io/moniitor-pak-eko/" target="_blank" rel="noopener noreferrer" class="monitor-card">
+                <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3 class="card-title">Dadu Kecrek Pak Eko</h3>
+                <div class="card-link">
+                    <span>Buka Monitor</span>
+                    <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="15 3 21 3 21 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="10" y1="14" x2="21" y2="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="card-border"></div>
+            </a>
+
+            <a href="https://firmanuye12.github.io/hilo/" target="_blank" rel="noopener noreferrer" class="monitor-card">
+                <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3 class="card-title">Dadu Besek</h3>
+                <div class="card-link">
+                    <span>Buka Monitor</span>
+                    <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="15 3 21 3 21 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="10" y1="14" x2="21" y2="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="card-border"></div>
+            </a>
+
+            <a href="https://oleng989.github.io/kunci-akses-monitor/" target="_blank" rel="noopener noreferrer" class="monitor-card">
+                <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3 class="card-title">Hanya Monitor Dadu Besek</h3>
+                <div class="card-link">
+                    <span>Buka Monitor</span>
+                    <svg class="external-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="15 3 21 3 21 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="10" y1="14" x2="21" y2="3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="card-border"></div>
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Klik pada kartu untuk membuka sistem monitoring</p>
+        </div>
+    </div>
+</body>
+</html>
